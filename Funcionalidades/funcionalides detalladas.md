@@ -188,3 +188,107 @@ Para implementar el Checklist de forma eficiente, el endpoint de guardado en el 
 
 * `POST /api/medico/historial/actualizar` mandando un cuerpo JSON como: `[1, 3, 5]` (los IDs de las enfermedades que quedaron marcadas).
 * El servicio de Spring Boot se encargará de comparar lo que viene con lo que ya está en la base de datos para saber qué registros insertar nuevos y cuáles eliminar de la tabla `CLIENTE_ENFERMEDAD`.
+
+Entramos a la funcionalidad estrella de **NutriScan**: el catálogo de alimentos, las reglas de compatibilidad médica y el soporte para el reconocimiento de imágenes.
+
+Aquí la lógica tiene un cruce vital: el **Administrador** alimenta los productos y dicta qué tan peligrosos o seguros son para cada enfermedad, mientras que el sistema (en el futuro endpoint de la IA) usará la tabla `IMAGEN_PRODUCTO` para identificar qué está escaneando el usuario.
+
+Considerando esto, he estructurado los Casos de Uso detallados para el paquete `alimento`:
+
+---
+
+## CU06 – Gestionar Catálogo de Productos y Macronutrientes
+
+**Actor:** Administrador (Admin)
+
+**Prioridad:** Alta
+
+### Descripción funcional
+
+El Administrador gestiona el inventario global de productos alimenticios del sistema, registrando sus detalles comerciales, su categorización y, de manera crítica, su tabla de información nutricional por porción (macronutrientes y micronutrientes clave).
+
+### Flujo principal (mínimo viable)
+
+1. **Listar catálogo de productos** - El Administrador visualiza todos los alimentos registrados.
+* Incluye paginación y filtros avanzados por: Nombre del producto, Categoría (`IDCategoria`) y Estado (`Activo`).
+
+2. **Crear Alimento / Producto** - El Administrador ingresa los datos generales: Nombre (ej. "Coca-Cola Zero 500ml", "Galletas de Avena Integrales"), Descripción y Porción sugerida (ej. "1 unidad", "100g").
+* El Administrador digita la ficha nutricional obligatoria (valores numéricos): `Calorias`, `Grasas`, `Azucares`, `Sodio`, `Proteinas` y `Carbohidratos`.
+* Selecciona la categoría correspondiente de una lista desplegable que lee la tabla `CATEGORIA`.
+* El sistema valida los datos (que los valores nutricionales no sean negativos) e inserta la fila en `PRODUCTO` con `Activo = TRUE`.
+
+3. **Editar Ficha Nutricional** - Permite corregir o actualizar cualquier métrica o descripción del producto. Las actualizaciones se reflejan en tiempo real cuando un usuario escanee dicho alimento.
+4. **Desactivación Lógica** - El Administrador puede marcar un producto como inactivo (`Activo = FALSE`). Esto oculta el alimento del buscador general del cliente, pero no rompe el historial de los productos ya procesados previamente.
+
+### Tablas implicadas
+
+| Tabla | Operación | Motivo |
+| --- | --- | --- |
+| `PRODUCTO` | CRUD | Entidad principal donde se aloja la información nutricional base. |
+| `CATEGORIA` | Lectura | Proporciona el catálogo de clasificación (ej. Bebidas, Snacks, Lácteos). |
+
+---
+
+## CU07 – Configurar Matriz de Compatibilidad Médica (Reglas de Alerta)
+
+**Actor:** Administrador (Admin)
+
+**Prioridad:** Muy Alta
+
+### Descripción funcional
+
+El Administrador cruza el catálogo de enfermedades con el catálogo de productos alimenticios. Esta tabla es el pilar del sistema: define explícitamente si un producto específico es seguro o peligroso para una condición médica en particular, alimentando las advertencias automatizadas que verá el cliente.
+
+### Flujo principal (mínimo viable)
+
+1. **Visualizar Matriz de Compatibilidad por Producto** - El Administrador selecciona un producto específico (ej. "Chocolate para Diabéticos").
+* El sistema muestra un listado de todas las enfermedades del sistema (`ENFERMEDAD`) y el nivel de restricción actual asignado a ese producto en la tabla `ENFERMEDAD_PRODUCTO`.
+
+2. **Asignar / Modificar Nivel de Compatibilidad** - Para cada enfermedad de la lista, el Administrador selecciona mediante un control (como un *Dropdown* o botones de opción) una de las tres etiquetas estrictas permitidas:
+* `Recomendado`: Alimento altamente benéfico o diseñado para la patología.
+* `Riesgoso`: Alimento que debe consumirse con extrema moderación.
+* `NoApto`: Alimento prohibido o dañino para la patología (ej. "Mermelada tradicional" -> No Apto para "Diabetes").
+
+* El sistema verifica si ya existía la relación (`UQ_Enfermedad_Producto`):
+* Si ya existía, aplica un *UPDATE* modificando la columna `NivelCompatibilidad`.
+* Si no existía, aplica un *INSERT* vinculando `IDEnfermedad` con `IDProducto`.
+
+3. **Eliminar Restricción Específica** - Si una enfermedad ya no requiere una regla estricta sobre el producto, el Administrador remueve la asociación, ejecutando un *DELETE* físico sobre la fila correspondiente en `ENFERMEDAD_PRODUCTO`.
+
+### Tablas implicadas
+
+| Tabla | Operación | Motivo |
+| --- | --- | --- |
+| `ENFERMEDAD_PRODUCTO` | Inserción, Actualización y Borrado | Registra el dictamen de salud para cada combinación de dolencia y alimento. |
+| `PRODUCTO` / `ENFERMEDAD` | Lectura | Proporcionan los IDs de las entidades que se van a conectar. |
+
+---
+
+## CU08 – Gestionar Galería de Imágenes para Entrenamiento de IA
+
+**Actor:** Administrador (Admin)
+
+**Prioridad:** Alta
+
+### Descripción funcional
+
+El Administrador carga y etiqueta múltiples fotografías digitales de un mismo producto alimenticio. Este repositorio multimedia sirve directamente para "alimentar" y entrenar la red neuronal de visión computacional, permitiéndole aprender a reconocer el empaque o la forma del alimento desde diferentes ángulos o iluminaciones.
+
+### Flujo principal (mínimo viable)
+
+1. **Listar Galería Multimedia de un Producto** - Al inspeccionar un alimento, el Administrador visualiza una cuadrícula de imágenes asociadas a este en la tabla `IMAGEN_PRODUCTO`.
+2. **Cargar Nueva Imagen de Producto** - El Administrador sube un archivo de imagen (PNG, JPG) desde su computadora.
+* El Backend de Spring Boot procesa el archivo, lo almacena en el servidor (o storage en la nube) y genera la dirección web única.
+* El Administrador opcionalmente digita una `EtiquetaIA` (ej. "coca_cola_front", "coca_cola_angle_45") que servirá como identificador técnico para el set de datos de la red neuronal.
+* El sistema guarda el registro en `IMAGEN_PRODUCTO` vinculándolo al `IDProducto` y asignando la fecha de carga actual.
+3. **Eliminar Imagen del Dataset** - El Administrador puede eliminar una fotografía si es borrosa o de mala calidad.
+* El sistema borra el archivo físico del almacenamiento y ejecuta un *DELETE* en la tabla `IMAGEN_PRODUCTO`.
+
+### Tablas implicadas
+
+| Tabla | Operación | Motivo |
+| --- | --- | --- |
+| `IMAGEN_PRODUCTO` | CRUD | Almacena las rutas de los archivos de imagen y las etiquetas asignadas para el modelo de IA. |
+| `PRODUCTO` | Lectura | Vincula de manera estricta a qué alimento pertenece la foto cargada. |
+
+---

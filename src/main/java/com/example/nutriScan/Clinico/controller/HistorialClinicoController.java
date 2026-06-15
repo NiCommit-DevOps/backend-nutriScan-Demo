@@ -23,13 +23,13 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/historial-clinico")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('CLIENTE')")
 public class HistorialClinicoController {
 
     private final HistorialClinicoService historialService;
 
     /** Checklist del cliente autenticado. */
     @GetMapping
+    @PreAuthorize("hasAuthority('historial.index')")
     public ResponseEntity<List<HistorialClinicoItem>> miHistorial(
             @AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(historialService.obtenerChecklist(principal.getIdUsuario()));
@@ -37,6 +37,7 @@ public class HistorialClinicoController {
 
     /** Sincroniza el historial con la lista de IDs marcados (ej. [1,3,5]). */
     @PutMapping
+    @PreAuthorize("hasAuthority('historial.update')")
     public ResponseEntity<List<HistorialClinicoItem>> actualizar(
             @AuthenticationPrincipal CustomUserDetails principal,
             @RequestBody List<Long> idsEnfermedades) {
@@ -45,6 +46,7 @@ public class HistorialClinicoController {
 
     /** Edita fecha de diagnóstico / observaciones de una enfermedad ya vinculada. */
     @PutMapping("/{idEnfermedad}/detalle")
+    @PreAuthorize("hasAuthority('historial.update')")
     public ResponseEntity<HistorialClinicoItem> actualizarDetalle(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable Long idEnfermedad,

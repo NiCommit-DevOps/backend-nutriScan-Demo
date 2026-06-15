@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,26 +32,31 @@ public class RolController {
     private final RolService rolService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('roles.store')")
     public ResponseEntity<RolResponse> crear(@Valid @RequestBody RolCreate dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(rolService.crear(dto));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('roles.update')")
     public ResponseEntity<RolResponse> actualizar(@PathVariable Long id, @Valid @RequestBody RolUpdate dto) {
         return ResponseEntity.ok(rolService.actualizar(id, dto));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('roles.index')")
     public ResponseEntity<RolResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(rolService.obtenerPorId(id));
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('roles.index')")
     public ResponseEntity<List<RolResponse>> listar() {
         return ResponseEntity.ok(rolService.listar());
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('roles.destroy')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         rolService.eliminar(id);
         return ResponseEntity.noContent().build();
@@ -59,17 +65,20 @@ public class RolController {
     // ---- Permisos del rol ----
 
     @PostMapping("/{id}/permisos")
+    @PreAuthorize("hasAuthority('roles.permisos')")
     public ResponseEntity<RolResponse> asignarPermiso(@PathVariable Long id, @Valid @RequestBody AssignPermiso dto) {
         return ResponseEntity.ok(rolService.asignarPermiso(id, dto));
     }
 
     @DeleteMapping("/{id}/permisos/{idPermiso}")
+    @PreAuthorize("hasAuthority('roles.permisos')")
     public ResponseEntity<Void> quitarPermiso(@PathVariable Long id, @PathVariable Long idPermiso) {
         rolService.quitarPermiso(id, idPermiso);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/permisos")
+    @PreAuthorize("hasAuthority('roles.permisos')")
     public ResponseEntity<List<PermisoResponse>> listarPermisos(@PathVariable Long id) {
         return ResponseEntity.ok(rolService.listarPermisos(id));
     }

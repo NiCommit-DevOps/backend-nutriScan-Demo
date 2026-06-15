@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -31,32 +32,38 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('usuarios.store')")
     public ResponseEntity<UsuarioResponse> crear(@Valid @RequestBody UsuarioCreate dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.crear(dto));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('usuarios.update')")
     public ResponseEntity<UsuarioResponse> actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioUpdate dto) {
         return ResponseEntity.ok(usuarioService.actualizar(id, dto));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('usuarios.index')")
     public ResponseEntity<UsuarioResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.obtenerPorId(id));
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('usuarios.index')")
     public ResponseEntity<List<UsuarioResponse>> listar() {
         return ResponseEntity.ok(usuarioService.listar());
     }
 
     @PatchMapping("/{id}/estado")
+    @PreAuthorize("hasAuthority('usuarios.estado')")
     public ResponseEntity<Void> cambiarEstado(@PathVariable Long id, @RequestParam boolean activo) {
         usuarioService.cambiarEstado(id, activo);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('usuarios.destroy')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         usuarioService.eliminar(id);
         return ResponseEntity.noContent().build();

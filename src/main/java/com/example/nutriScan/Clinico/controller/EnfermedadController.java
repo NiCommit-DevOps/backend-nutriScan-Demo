@@ -29,31 +29,32 @@ public class EnfermedadController {
 
     private final EnfermedadService enfermedadService;
 
-    /** Catálogo visible para cualquier usuario autenticado (el checklist del cliente lo usa). */
     @GetMapping
+    @PreAuthorize("hasAuthority('enfermedades.index')")
     public ResponseEntity<List<EnfermedadResponse>> listar() {
         return ResponseEntity.ok(enfermedadService.listar());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('enfermedades.index')")
     public ResponseEntity<EnfermedadResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(enfermedadService.obtenerPorId(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('enfermedades.store')")
     public ResponseEntity<EnfermedadResponse> crear(@Valid @RequestBody EnfermedadCreate dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(enfermedadService.crear(dto));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('enfermedades.update')")
     public ResponseEntity<EnfermedadResponse> actualizar(@PathVariable Long id, @Valid @RequestBody EnfermedadUpdate dto) {
         return ResponseEntity.ok(enfermedadService.actualizar(id, dto));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('enfermedades.destroy')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         enfermedadService.eliminar(id);
         return ResponseEntity.noContent().build();
