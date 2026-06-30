@@ -67,10 +67,26 @@ public class GlobalExceptionHandler {
         return construir(HttpStatus.FORBIDDEN, "No tienes permisos para esta operación", req);
     }
 
-    @ExceptionHandler(Exception.class)
+    /*@ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> manejarGenerico(Exception ex, HttpServletRequest req) {
         return construir(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno: " + ex.getMessage(), req);
+    }*/
+
+    @ExceptionHandler(Exception.class)
+public ResponseEntity<ErrorResponse> manejarGenerico(Exception ex, HttpServletRequest req) {
+
+    ex.printStackTrace();
+
+    Throwable causa = ex;
+    while (causa.getCause() != null) {
+        causa = causa.getCause();
     }
+
+    return construir(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "Error interno: " + causa.getMessage(),
+            req);
+}
 
     private ResponseEntity<ErrorResponse> construir(HttpStatus status, String mensaje, HttpServletRequest req) {
         ErrorResponse body = ErrorResponse.builder()

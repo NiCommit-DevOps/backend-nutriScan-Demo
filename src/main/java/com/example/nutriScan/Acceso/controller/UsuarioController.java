@@ -39,13 +39,18 @@ public class UsuarioController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('usuarios.update')")
-    public ResponseEntity<UsuarioResponse> actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioUpdate dto) {
+    public ResponseEntity<UsuarioResponse> actualizar(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody UsuarioUpdate dto) {
+
         return ResponseEntity.ok(usuarioService.actualizar(id, dto));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('usuarios.index')")
-    public ResponseEntity<UsuarioResponse> obtener(@PathVariable Long id) {
+    public ResponseEntity<UsuarioResponse> obtener(
+            @PathVariable("id") Long id) {
+
         return ResponseEntity.ok(usuarioService.obtenerPorId(id));
     }
 
@@ -57,14 +62,19 @@ public class UsuarioController {
 
     @PatchMapping("/{id}/estado")
     @PreAuthorize("hasAuthority('usuarios.estado')")
-    public ResponseEntity<Void> cambiarEstado(@PathVariable Long id, @RequestParam boolean activo) {
+    public ResponseEntity<Void> cambiarEstado(
+            @PathVariable("id") Long id,
+            @RequestParam("activo") boolean activo) {
+
         usuarioService.cambiarEstado(id, activo);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('usuarios.destroy')")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(
+            @PathVariable("id") Long id) {
+
         usuarioService.eliminar(id);
         return ResponseEntity.noContent().build();
     }

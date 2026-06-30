@@ -41,7 +41,15 @@ public class SecurityConfig {
     /** Endpoints públicos (autenticación e imágenes) que no requieren token. */
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/auth/**",
-            "/uploads/**"
+            "/uploads/**",
+            "/api/productos/**",
+            "/api/categorias/**",
+            "/api/enfermedad-producto/**",
+            "/api/red-neuronal/**",
+            "/api/ia/**",
+            "/api/historial-clinico/**",
+            "/api/registro-recetas/**"
+
     };
 
     @Bean

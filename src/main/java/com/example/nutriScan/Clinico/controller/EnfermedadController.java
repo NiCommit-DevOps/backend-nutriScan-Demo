@@ -37,25 +37,35 @@ public class EnfermedadController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('enfermedades.index')")
-    public ResponseEntity<EnfermedadResponse> obtener(@PathVariable Long id) {
+    public ResponseEntity<EnfermedadResponse> obtener(
+            @PathVariable("id") Long id) {
+
         return ResponseEntity.ok(enfermedadService.obtenerPorId(id));
     }
 
     @PostMapping
     @PreAuthorize("hasAuthority('enfermedades.store')")
-    public ResponseEntity<EnfermedadResponse> crear(@Valid @RequestBody EnfermedadCreate dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(enfermedadService.crear(dto));
+    public ResponseEntity<EnfermedadResponse> crear(
+            @Valid @RequestBody EnfermedadCreate dto) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(enfermedadService.crear(dto));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('enfermedades.update')")
-    public ResponseEntity<EnfermedadResponse> actualizar(@PathVariable Long id, @Valid @RequestBody EnfermedadUpdate dto) {
+    public ResponseEntity<EnfermedadResponse> actualizar(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody EnfermedadUpdate dto) {
+
         return ResponseEntity.ok(enfermedadService.actualizar(id, dto));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('enfermedades.destroy')")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(
+            @PathVariable("id") Long id) {
+
         enfermedadService.eliminar(id);
         return ResponseEntity.noContent().build();
     }

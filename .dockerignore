@@ -1,0 +1,12 @@
+# No enviar al contexto de build lo que no hace falta para compilar
+build/
+.gradle/
+bin/
+.env
+*.md
+uploads/
+Base de Datos/
+Funcionalidades/
+.git
+.idea/
+*.iml

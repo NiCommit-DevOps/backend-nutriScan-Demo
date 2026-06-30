@@ -36,11 +36,12 @@ public class PermisoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('permisos.index')")
-    public ResponseEntity<PermisoResponse> obtener(@PathVariable Long id) {
-        return ResponseEntity.ok(permisoService.obtenerPorId(id));
-    }
+@PreAuthorize("hasAuthority('permisos.index')")
+public ResponseEntity<PermisoResponse> obtener(
+        @PathVariable("id") Long id) {
 
+    return ResponseEntity.ok(permisoService.obtenerPorId(id));
+}
     // El catálogo de permisos es estático; su escritura se limita al rol ADMIN.
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -48,16 +49,21 @@ public class PermisoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(permisoService.crear(dto));
     }
 
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<PermisoResponse> actualizar(@PathVariable Long id, @Valid @RequestBody PermisoUpdate dto) {
-        return ResponseEntity.ok(permisoService.actualizar(id, dto));
-    }
+   @PutMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<PermisoResponse> actualizar(
+        @PathVariable("id") Long id,
+        @Valid @RequestBody PermisoUpdate dto) {
 
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        permisoService.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
+    return ResponseEntity.ok(permisoService.actualizar(id, dto));
+}
+
+@DeleteMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<Void> eliminar(
+        @PathVariable("id") Long id) {
+
+    permisoService.eliminar(id);
+    return ResponseEntity.noContent().build();
+}
 }

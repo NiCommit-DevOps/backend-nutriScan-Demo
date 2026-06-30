@@ -43,3 +43,8 @@ out/
 
 ### Archivos subidos en runtime (imágenes de perfil) ###
 uploads/
+
+### Volcados de crash de la JVM ###
+hs_err_pid*.log
+replay_pid*.log
+*.hprof

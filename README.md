@@ -84,3 +84,30 @@ src/main/java/com/example/nutriScan/
 - `GET/POST/PUT/DELETE /api/roles` · `/api/permisos`
 - `GET/PUT /api/perfil` · `POST/DELETE /api/perfil/foto` · `PATCH /api/perfil/password`
 - `GET/POST/PUT/DELETE /api/enfermedades` · `GET/PUT /api/historial-clinico`
+- **IA:** `POST /api/red-neuronal/predecir` (detección por imagen) · `POST /api/red-neuronal/chat`
+
+---
+
+## 🚂 Despliegue en Railway
+
+Este repo incluye `Dockerfile` y `railway.json` (Railway construye con Docker).
+Escucha en `server.port=${PORT}`, que Railway inyecta.
+
+1. Sube este repo a GitHub → en Railway: **New → Deploy from GitHub repo**.
+2. En el mismo proyecto crea una base **PostgreSQL** (New → Database → PostgreSQL).
+3. En **Variables** del servicio backend (ajusta `Postgres` al nombre real de tu BD):
+
+   | Variable | Valor |
+   |---|---|
+   | `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
+   | `DB_USERNAME` | `${{Postgres.PGUSER}}` |
+   | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
+   | `JWT_SECRET` | una cadena de **≥ 32 caracteres** |
+   | `IA_SERVICE_URL` | URL pública del repo **ia** en Railway (sin `/` final, sin `/predict`) |
+   | `CORS_ORIGINS` | URL pública del repo **frontend** en Railway (sin `/` final) |
+   | `GROQ_API_KEY` | *(opcional)* clave de Groq para el chat IA |
+
+4. **Settings → Generate Domain** para exponer la API.
+
+> El esquema de la BD y el administrador inicial se crean **solos** al arrancar
+> (Hibernate `ddl-auto=update` + `DataSeeder`). No hay que correr SQL.

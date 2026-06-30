@@ -14,6 +14,6 @@ public record EnfermedadUpdate(
         String descripcion,
 
         @NotBlank(message = "El nivel de riesgo es requerido")
-        @Pattern(regexp = "Bajo|Medio|Alto", message = "El nivel de riesgo debe ser Bajo, Medio o Alto")
+        @Pattern(regexp = "BAJO|MEDIO|ALTO", message = "El nivel de riesgo debe ser Bajo, Medio o Alto")
         String nivelRiesgo) {
 }

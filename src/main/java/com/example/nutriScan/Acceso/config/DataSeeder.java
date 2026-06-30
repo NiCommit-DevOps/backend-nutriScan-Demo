@@ -69,11 +69,19 @@ public class DataSeeder implements CommandLineRunner {
             { "categorias.store", "Crear categorías" },
             { "categorias.update", "Editar categorías" },
             { "categorias.destroy", "Eliminar categorías" },
+            // Escaneo e IA (Cliente)
+            { "escaneos.store", "Registrar escaneos propios" },
+            { "escaneos.index", "Ver historial de escaneos propio" },
+            { "escaneos.chat", "Conversar con el asistente nutricional" },
     };
 
     /** Permisos que se asignan por defecto al rol CLIENTE. */
     private static final java.util.Set<String> PERMISOS_CLIENTE = java.util.Set.of(
-            "historial.index", "historial.update");
+            "historial.index",
+            "historial.update",
+            "escaneos.store",
+            "escaneos.index",
+            "escaneos.chat");
 
     private final RolRepository rolRepository;
     private final PermisoRepository permisoRepository;

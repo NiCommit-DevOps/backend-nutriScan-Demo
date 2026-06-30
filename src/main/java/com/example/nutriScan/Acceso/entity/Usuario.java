@@ -1,8 +1,26 @@
 package com.example.nutriScan.Acceso.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
-import lombok.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "usuario", schema = "public")
@@ -30,7 +48,7 @@ public class Usuario {
     private String correo;    
 
     @NotBlank(message = "Contraseña del usuario no puede estar vacía")
-    @Column(name = "passwordHash", unique = true, length = 150) 
+    @Column(name = "password_hash", unique = true, length = 150)
     private String passwordHash;
     
     @NotBlank(message = "Username no puede estar vacío")
